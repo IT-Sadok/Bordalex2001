@@ -2,5 +2,8 @@
 
 public interface ITransactionManager
 {
-    Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken ct = default);
+    Task<T> ExecuteAsync<T>(
+        Func<CancellationToken, Task<T>> operation,
+        Func<CancellationToken, Task<bool>> verifySucceeded,
+        CancellationToken ct = default);
 }
