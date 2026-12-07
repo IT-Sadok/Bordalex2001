@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
 
-namespace Tests.Infrastructure.Identity.Services;
+namespace Tests.UnitTests.Infrastructure.Identity.Services;
 
 public class UserAuthenticationServiceTests
 {

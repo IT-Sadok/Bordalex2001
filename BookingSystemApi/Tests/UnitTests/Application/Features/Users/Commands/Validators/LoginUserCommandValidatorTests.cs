@@ -1,7 +1,7 @@
 ﻿using Application.Features.Users.Commands;
 using Application.Features.Users.Commands.Validators;
 
-namespace Tests.Application.Features.Users.Commands.Validators;
+namespace Tests.UnitTests.Application.Features.Users.Commands.Validators;
 
 public class LoginUserCommandValidatorTests
 {

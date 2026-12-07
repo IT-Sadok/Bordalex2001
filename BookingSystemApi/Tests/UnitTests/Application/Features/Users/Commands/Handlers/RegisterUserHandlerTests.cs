@@ -3,7 +3,7 @@ using Application.Features.Users.Commands.Handlers;
 using Application.Features.Users.Interfaces;
 using Moq;
 
-namespace Tests.Application.Features.Users.Commands.Handlers;
+namespace Tests.UnitTests.Application.Features.Users.Commands.Handlers;
 
 public class RegisterUserHandlerTests
 {

@@ -4,7 +4,7 @@ using Infrastructure.Persistence.Transactions;
 using Microsoft.AspNetCore.Identity;
 using Moq;
 
-namespace Tests.Infrastructure.Identity.Services;
+namespace Tests.UnitTests.Infrastructure.Identity.Services;
 
 public class UserRegistrationServiceTests
 {
@@ -504,6 +504,7 @@ public class UserRegistrationServiceTests
             "User Without Role",
             null,
             ct);
+
         Assert.NotNull(createdUser);
         Assert.NotEqual(Guid.Empty, result);
         Assert.Equal(result.ToString(), createdUser.Id);
