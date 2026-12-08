@@ -1,4 +1,8 @@
 ﻿using Infrastructure;
+using Infrastructure.Consts;
+using Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
@@ -39,6 +43,8 @@ public class PostgreSqlFixture : IAsyncLifetime
 
         Services = services.BuildServiceProvider(
             new ServiceProviderOptions { ValidateScopes = true });
+
+        await InitializeDatabaseAsync();
     }
 
     public async ValueTask DisposeAsync()
@@ -53,6 +59,34 @@ public class PostgreSqlFixture : IAsyncLifetime
         finally
         {
             await _container.DisposeAsync();
+        }
+    }
+
+    private async Task InitializeDatabaseAsync()
+    {
+        await using var scope = Services.CreateAsyncScope();
+
+        var dbContext = scope.ServiceProvider
+            .GetRequiredService<AppDbContext>();
+
+        await dbContext.Database.MigrateAsync();
+
+        var roleManager = scope.ServiceProvider
+            .GetRequiredService<RoleManager<IdentityRole>>();
+
+        if (!await roleManager.RoleExistsAsync(Roles.Client))
+        {
+            var result = await roleManager
+                .CreateAsync(new IdentityRole(Roles.Client));
+
+            if (!result.Succeeded)
+            {
+                var errors = string.Join("; ", 
+                    result.Errors.Select(e => e.Description));
+
+                throw new InvalidOperationException(
+                    $"Failed to create test role '{Roles.Client}': {errors}");
+            }
         }
     }
 }
