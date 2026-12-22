@@ -10,6 +10,9 @@ on:
       - dev
       - main
 
+permissions:
+  contents: read
+
 jobs:
 
   build:
@@ -41,12 +44,13 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-nuget
 
-    - name: Check vulnerable packages
-      run: dotnet list ${{ vars.SOLUTION_PATH }} package --vulnerable; 
-
     - name: Restore dependencies
-      run: dotnet restore ${{ vars.SOLUTION_PATH }};
-
+      run: dotnet restore "${{ vars.SOLUTION_PATH }}";
+          
+    - name: Check vulnerable packages
+      run: >
+        dotnet package list --project "${{ vars.SOLUTION_PATH }}" --vulnerable --include-transitive --no-restore;
+      
     - name: Build solution
       run: dotnet build ${{ vars.SOLUTION_PATH }} --configuration Release --no-restore
 
