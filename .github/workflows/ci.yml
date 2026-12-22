@@ -10,6 +10,9 @@ on:
       - dev
       - main
 
+permissions:
+  contents: read
+
 jobs:
 
   build:
@@ -21,10 +24,17 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: Setup .NET 9
+    - name: Setup .NET SDKs
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: ${{ vars.DOTNET_VERSION }}
+        global-json-file: global.json
+
+    - name: Check .NET environment
+      run: |
+        dotnet --version
+        dotnet --list-sdks
+        dotnet --list-runtimes
 
     - name: Cache NuGet packages
       uses: actions/cache@v4
@@ -34,17 +44,24 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-nuget
 
-    - name: Check vulnerable packages
-      run: dotnet list ${{ vars.SOLUTION_PATH }} package --vulnerable; 
-
     - name: Restore dependencies
-      run: dotnet restore ${{ vars.SOLUTION_PATH }};
-
+      run: dotnet restore "${{ vars.SOLUTION_PATH }}";
+          
+    - name: Check vulnerable packages
+      run: >
+        dotnet package list --project "${{ vars.SOLUTION_PATH }}" --vulnerable --include-transitive --no-restore;
+      
     - name: Build solution
       run: dotnet build ${{ vars.SOLUTION_PATH }} --configuration Release --no-restore
 
-    - name: Run tests
-      run: dotnet test ${{ vars.SOLUTION_PATH }} --configuration Release --no-build --verbosity normal
+    - name: Run unit tests
+      run: dotnet test --solution ${{ vars.SOLUTION_PATH }} --configuration Release --no-build --filter-not-trait "Category=Integration"
+
+    - name: Check Docker availability
+      run: docker info
+
+    - name: Run integration tests
+      run: dotnet test --solution ${{ vars.SOLUTION_PATH }} --configuration Release --no-build --filter-trait "Category=Integration"
 
     - name: Publish API
       run: dotnet publish ${{ vars.API_PROJECT_PATH }} -c Release -o ${{ vars.PUBLISH_DIR }}
